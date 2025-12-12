@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồ Án: Quản Lý Sản Phẩm</title>
+    <!-- Sử dụng Tailwind CSS qua CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Icon từ Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <!-- 1. HEADER: Tiêu đề trang -->
+    <header class="bg-blue-600 text-white p-4 shadow-md">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-shapes text-2xl"></i>
+                <h1 class="text-xl font-bold">QUẢN LÝ SẢN PHẨM</h1>
+            </div>
+            <span class="text-sm">Sinh viên:Bùi Duy Hưng - Năm 1</span>
+        </div>
+    </header>
+
+    <!-- 2. MAIN CONTENT -->
+    <div class="container mx-auto p-4 mt-4">
+        
+        <!-- Thanh công cụ: Tìm kiếm và Nút thêm -->
+        <div class="bg-white p-4 rounded shadow-sm flex flex-col md:flex-row justify-between gap-4 mb-6">
+            <div class="w-full md:w-1/2 relative">
+                <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400"></i>
+                <input type="text" id="searchInput" 
+                    class="w-full pl-10 pr-4 py-2 border rounded focus:outline-none focus:border-blue-500" 
+                    placeholder="Tìm kiếm theo tên sản phẩm...">
+            </div>
+            <button onclick="openModal()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 transition flex items-center gap-2">
+                <i class="fa-solid fa-plus-circle"></i> Thêm Sản Phẩm
+            </button>
+        </div>
+
+        <!-- Bảng danh sách sản phẩm -->
+        <div class="bg-white rounded shadow-sm overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-gray-200">
+                    <tr>
+                        <th class="p-3 border-b font-bold">STT</th>
+                        <th class="p-3 border-b font-bold">Hình ảnh</th>
+                        <th class="p-3 border-b font-bold">Tên sản phẩm</th>
+                        <th class="p-3 border-b font-bold">Danh mục</th>
+                        <th class="p-3 border-b font-bold">Giá (VNĐ)</th>
+                        <th class="p-3 border-b font-bold text-center">Tồn kho</th>
+                        <th class="p-3 border-b font-bold text-right">Chức năng</th>
+                    </tr>
+                </thead>
+                <tbody id="productTableBody">
+                    <!-- Dữ liệu sẽ được JS thêm vào đây -->
+                </tbody>
+            </table>
+            
+            <!-- Thông báo khi không có dữ liệu -->
+            <div id="emptyMessage" class="hidden text-center p-8 text-gray-500">
+                Chưa có sản phẩm nào trong danh sách.
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. MODAL FORM (Cửa sổ nhập liệu) -->
+    <!-- Mặc định ẩn (hidden), hiện lên khi bấm nút Thêm/Sửa -->
+    <div id="productModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-lg shadow-lg w-full max-w-md mx-4 overflow-hidden">
+            <!-- Header Modal -->
+            <div class="bg-blue-600 text-white p-4 flex justify-between items-center">
+                <h3 class="font-bold text-lg" id="modalTitle">Thêm Sản Phẩm</h3>
+                <button onclick="closeModal()" class="text-white hover:text-gray-200">
+                    <i class="fa-solid fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Body Modal: Form nhập liệu -->
+            <div class="p-6">
+                <form id="productForm">
+                    <input type="hidden" id="productId"> <!-- Dùng để lưu ID khi sửa -->
+                    
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Tên sản phẩm:</label>
+                        <input type="text" id="productName" class="w-full p-2 border rounded focus:outline-none focus:border-blue-500" required>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Danh mục:</label>
+                        <select id="productCategory" class="w-full p-2 border rounded focus:outline-none focus:border-blue-500">
+                            <option value="Điện thoại">Điện thoại</option>
+                            <option value="Laptop">Laptop</option>
+                            <option value="Phụ kiện">Phụ kiện</option>
+                            <option value="Khác">Khác</option>
+                        </select>
+                    </div>
+
+                    <div class="flex gap-4 mb-4">
+                        <div class="w-1/2">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Giá bán:</label>
+                            <input type="number" id="productPrice" class="w-full p-2 border rounded focus:outline-none focus:border-blue-500" required>
+                        </div>
+                        <div class="w-1/2">
+                            <label class="block text-gray-700 text-sm font-bold mb-2">Số lượng:</label>
+                            <input type="number" id="productStock" class="w-full p-2 border rounded focus:outline-none focus:border-blue-500" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-bold mb-2">Link ảnh (URL):</label>
+                        <input type="text" id="productImage" class="w-full p-2 border rounded focus:outline-none focus:border-blue-500" placeholder="http://...">
+                    </div>
+                </form>
+            </div>
+
+            <!-- Footer Modal: Các nút bấm -->
+            <div class="bg-gray-100 p-4 flex justify-end gap-2">
+                <button onclick="closeModal()" class="px-4 py-2 bg-gray-400 text-white rounded hover:bg-gray-500">Hủy</button>
+                <button onclick="saveProduct()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">Lưu Dữ Liệu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. JAVASCRIPT XỬ LÝ -->
+    <script>
+        // --- KHỞI TẠO DỮ LIỆU ---
+        // Lấy dữ liệu từ LocalStorage hoặc tạo mảng mẫu nếu chưa có
+        let products = JSON.parse(localStorage.getItem('products_student_app')) || [
+            { id: 1, name: "iPhone 13", category: "Điện thoại", price: 15000000, stock: 10, image: "https://via.placeholder.com/50" },
+            { id: 2, name: "Dell XPS 13", category: "Laptop", price: 35000000, stock: 5, image: "https://via.placeholder.com/50" }
+        ];
+
+        // --- CÁC HÀM XỬ LÝ ---
+
+        // 1. Hàm lưu vào LocalStorage
+        function saveData() {
+            localStorage.setItem('products_student_app', JSON.stringify(products));
+            renderTable(); // Vẽ lại bảng sau khi lưu
+        }
+
+        // 2. Hàm định dạng tiền tệ (VD: 100000 -> 100.000 đ)
+        function formatMoney(amount) {
+            return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+        }
+
+        // 3. Hàm hiển thị bảng dữ liệu (Render)
+        function renderTable(data = products) {
+            const tbody = document.getElementById('productTableBody');
+            const emptyMsg = document.getElementById('emptyMessage');
+            
+            tbody.innerHTML = ""; // Xóa nội dung cũ
+
+            if (data.length === 0) {
+                emptyMsg.classList.remove('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                
+                // Duyệt qua từng sản phẩm và tạo hàng (row)
+                data.forEach((sp, index) => {
+                    const row = `
+                        <tr class="border-b hover:bg-gray-50">
+                            <td class="p-3 text-center">${index + 1}</td>
+                            <td class="p-3">
+                                <img src="${sp.image || 'https://via.placeholder.com/50'}" class="w-12 h-12 object-cover rounded border">
+                            </td>
+                            <td class="p-3 font-semibold">${sp.name}</td>
+                            <td class="p-3"><span class="bg-gray-200 px-2 py-1 rounded text-sm">${sp.category}</span></td>
+                            <td class="p-3 text-blue-600 font-bold">${formatMoney(sp.price)}</td>
+                            <td class="p-3 text-center ${sp.stock < 5 ? 'text-red-500 font-bold' : ''}">${sp.stock}</td>
+                            <td class="p-3 text-right">
+                                <button onclick="editProduct(${sp.id})" class="text-blue-500 hover:underline mr-3">
+                                    <i class="fa-solid fa-edit"></i> Sửa
+                                </button>
+                                <button onclick="deleteProduct(${sp.id})" class="text-red-500 hover:underline">
+                                    <i class="fa-solid fa-trash"></i> Xóa
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            }
+        }
+
+        // 4. Các hàm xử lý Modal (Mở/Đóng)
+        function openModal(isEdit = false) {
+            document.getElementById('productModal').classList.remove('hidden');
+            if (!isEdit) {
+                // Nếu là thêm mới thì xóa trắng form
+                document.getElementById('productForm').reset();
+                document.getElementById('productId').value = "";
+                document.getElementById('modalTitle').innerText = "Thêm Sản Phẩm Mới";
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('productModal').classList.add('hidden');
+        }
+
+        // 5. Hàm Thêm / Sửa sản phẩm
+        function saveProduct() {
+            // Lấy giá trị từ form
+            const id = document.getElementById('productId').value;
+            const name = document.getElementById('productName').value;
+            const category = document.getElementById('productCategory').value;
+            const price = Number(document.getElementById('productPrice').value);
+            const stock = Number(document.getElementById('productStock').value);
+            const image = document.getElementById('productImage').value;
+
+            // Kiểm tra dữ liệu đơn giản
+            if (name === "" || price <= 0 || stock < 0) {
+                alert("Vui lòng nhập tên và giá/số lượng hợp lệ!");
+                return;
+            }
+
+            if (id) {
+                // Trường hợp SỬA: Tìm và cập nhật
+                const index = products.findIndex(p => p.id == id);
+                if (index !== -1) {
+                    products[index] = { ...products[index], name, category, price, stock, image };
+                    alert("Cập nhật thành công!");
+                }
+            } else {
+                // Trường hợp THÊM MỚI
+                const newProduct = {
+                    id: Date.now(), // Tạo ID theo thời gian
+                    name, category, price, stock, image
+                };
+                products.push(newProduct);
+                alert("Thêm mới thành công!");
+            }
+
+            saveData(); // Lưu và vẽ lại bảng
+            closeModal();
+        }
+
+        // 6. Hàm chuẩn bị dữ liệu để Sửa
+        function editProduct(id) {
+            const sp = products.find(p => p.id == id);
+            if (sp) {
+                document.getElementById('productId').value = sp.id;
+                document.getElementById('productName').value = sp.name;
+                document.getElementById('productCategory').value = sp.category;
+                document.getElementById('productPrice').value = sp.price;
+                document.getElementById('productStock').value = sp.stock;
+                document.getElementById('productImage').value = sp.image;
+                
+                document.getElementById('modalTitle').innerText = "Sửa Sản Phẩm";
+                openModal(true); // Mở modal ở chế độ sửa
+            }
+        }
+
+        // 7. Hàm Xóa (Dùng confirm của trình duyệt cho đơn giản)
+        function deleteProduct(id) {
+            if (confirm("Bạn có chắc chắn muốn xóa sản phẩm này không?")) {
+                products = products.filter(p => p.id !== id);
+                saveData();
+            }
+        }
+
+        // 8. Hàm Tìm kiếm
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const text = e.target.value.toLowerCase();
+            const filteredProducts = products.filter(p => p.name.toLowerCase().includes(text));
+            renderTable(filteredProducts);
+        });
+
+        // Chạy lần đầu khi tải trang
+        renderTable();
+    </script>
+</body>
+</html>
